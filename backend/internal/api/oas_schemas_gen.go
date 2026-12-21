@@ -6,6 +6,115 @@ import (
 	"github.com/go-faster/errors"
 )
 
+type CreateEventTypeBadRequest Error
+
+func (*CreateEventTypeBadRequest) createEventTypeRes() {}
+
+type CreateEventTypeConflict Error
+
+func (*CreateEventTypeConflict) createEventTypeRes() {}
+
+// Единый формат ошибки: человекочитаемое сообщение на
+// русском.
+// Ref: #/components/schemas/Error
+type Error struct {
+	Message string `json:"message"`
+}
+
+// GetMessage returns the value of Message.
+func (s *Error) GetMessage() string {
+	return s.Message
+}
+
+// SetMessage sets the value of Message.
+func (s *Error) SetMessage(val string) {
+	s.Message = val
+}
+
+func (*Error) getEventTypeRes() {}
+
+// Тип события: шаблон встречи, на который гость
+// бронирует слот.
+// Ref: #/components/schemas/EventType
+type EventType struct {
+	// Задаёт владелец, используется в ссылке на запись.
+	// Уникален и неизменяем.
+	ID              string                   `json:"id"`
+	Title           string                   `json:"title"`
+	Description     string                   `json:"description"`
+	DurationMinutes EventTypeDurationMinutes `json:"durationMinutes"`
+}
+
+// GetID returns the value of ID.
+func (s *EventType) GetID() string {
+	return s.ID
+}
+
+// GetTitle returns the value of Title.
+func (s *EventType) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *EventType) GetDescription() string {
+	return s.Description
+}
+
+// GetDurationMinutes returns the value of DurationMinutes.
+func (s *EventType) GetDurationMinutes() EventTypeDurationMinutes {
+	return s.DurationMinutes
+}
+
+// SetID sets the value of ID.
+func (s *EventType) SetID(val string) {
+	s.ID = val
+}
+
+// SetTitle sets the value of Title.
+func (s *EventType) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *EventType) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetDurationMinutes sets the value of DurationMinutes.
+func (s *EventType) SetDurationMinutes(val EventTypeDurationMinutes) {
+	s.DurationMinutes = val
+}
+
+func (*EventType) createEventTypeRes() {}
+func (*EventType) getEventTypeRes()    {}
+
+type EventTypeDurationMinutes float64
+
+const (
+	EventTypeDurationMinutes30  EventTypeDurationMinutes = 30
+	EventTypeDurationMinutes60  EventTypeDurationMinutes = 60
+	EventTypeDurationMinutes90  EventTypeDurationMinutes = 90
+	EventTypeDurationMinutes120 EventTypeDurationMinutes = 120
+	EventTypeDurationMinutes150 EventTypeDurationMinutes = 150
+	EventTypeDurationMinutes180 EventTypeDurationMinutes = 180
+	EventTypeDurationMinutes210 EventTypeDurationMinutes = 210
+	EventTypeDurationMinutes240 EventTypeDurationMinutes = 240
+)
+
+// AllValues returns all EventTypeDurationMinutes values.
+func (EventTypeDurationMinutes) AllValues() []EventTypeDurationMinutes {
+	return []EventTypeDurationMinutes{
+		EventTypeDurationMinutes30,
+		EventTypeDurationMinutes60,
+		EventTypeDurationMinutes90,
+		EventTypeDurationMinutes120,
+		EventTypeDurationMinutes150,
+		EventTypeDurationMinutes180,
+		EventTypeDurationMinutes210,
+		EventTypeDurationMinutes240,
+	}
+}
+
 // Ref: #/components/schemas/Health
 type Health struct {
 	Status HealthStatus `json:"status"`
@@ -53,4 +162,188 @@ func (s *HealthStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Единственный заранее заданный профиль владельца
+// календаря.
+// Ref: #/components/schemas/Owner
+type Owner struct {
+	Name string `json:"name"`
+	// Часовой пояс IANA, в котором заданы рабочие часы и
+	// показываются все времена.
+	Timezone     string       `json:"timezone"`
+	WorkingHours WorkingHours `json:"workingHours"`
+	// Шаг стартов слотов, общий для всех типов событий.
+	SlotStepMinutes int64 `json:"slotStepMinutes"`
+	// Длина окна записи в календарных днях, начиная с
+	// сегодняшнего.
+	BookingWindowDays int64 `json:"bookingWindowDays"`
+}
+
+// GetName returns the value of Name.
+func (s *Owner) GetName() string {
+	return s.Name
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *Owner) GetTimezone() string {
+	return s.Timezone
+}
+
+// GetWorkingHours returns the value of WorkingHours.
+func (s *Owner) GetWorkingHours() WorkingHours {
+	return s.WorkingHours
+}
+
+// GetSlotStepMinutes returns the value of SlotStepMinutes.
+func (s *Owner) GetSlotStepMinutes() int64 {
+	return s.SlotStepMinutes
+}
+
+// GetBookingWindowDays returns the value of BookingWindowDays.
+func (s *Owner) GetBookingWindowDays() int64 {
+	return s.BookingWindowDays
+}
+
+// SetName sets the value of Name.
+func (s *Owner) SetName(val string) {
+	s.Name = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *Owner) SetTimezone(val string) {
+	s.Timezone = val
+}
+
+// SetWorkingHours sets the value of WorkingHours.
+func (s *Owner) SetWorkingHours(val WorkingHours) {
+	s.WorkingHours = val
+}
+
+// SetSlotStepMinutes sets the value of SlotStepMinutes.
+func (s *Owner) SetSlotStepMinutes(val int64) {
+	s.SlotStepMinutes = val
+}
+
+// SetBookingWindowDays sets the value of BookingWindowDays.
+func (s *Owner) SetBookingWindowDays(val int64) {
+	s.BookingWindowDays = val
+}
+
+// Ref: #/components/schemas/Weekday
+type Weekday string
+
+const (
+	WeekdayMon Weekday = "mon"
+	WeekdayTue Weekday = "tue"
+	WeekdayWed Weekday = "wed"
+	WeekdayThu Weekday = "thu"
+	WeekdayFri Weekday = "fri"
+	WeekdaySat Weekday = "sat"
+	WeekdaySun Weekday = "sun"
+)
+
+// AllValues returns all Weekday values.
+func (Weekday) AllValues() []Weekday {
+	return []Weekday{
+		WeekdayMon,
+		WeekdayTue,
+		WeekdayWed,
+		WeekdayThu,
+		WeekdayFri,
+		WeekdaySat,
+		WeekdaySun,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s Weekday) MarshalText() ([]byte, error) {
+	switch s {
+	case WeekdayMon:
+		return []byte(s), nil
+	case WeekdayTue:
+		return []byte(s), nil
+	case WeekdayWed:
+		return []byte(s), nil
+	case WeekdayThu:
+		return []byte(s), nil
+	case WeekdayFri:
+		return []byte(s), nil
+	case WeekdaySat:
+		return []byte(s), nil
+	case WeekdaySun:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *Weekday) UnmarshalText(data []byte) error {
+	switch Weekday(data) {
+	case WeekdayMon:
+		*s = WeekdayMon
+		return nil
+	case WeekdayTue:
+		*s = WeekdayTue
+		return nil
+	case WeekdayWed:
+		*s = WeekdayWed
+		return nil
+	case WeekdayThu:
+		*s = WeekdayThu
+		return nil
+	case WeekdayFri:
+		*s = WeekdayFri
+		return nil
+	case WeekdaySat:
+		*s = WeekdaySat
+		return nil
+	case WeekdaySun:
+		*s = WeekdaySun
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Рабочие часы владельца: любой слот целиком лежит
+// внутри них.
+// Ref: #/components/schemas/WorkingHours
+type WorkingHours struct {
+	Days []Weekday `json:"days"`
+	// Начало рабочего дня, HH:MM в часовом поясе владельца.
+	Start string `json:"start"`
+	// Конец рабочего дня, HH:MM в часовом поясе владельца.
+	End string `json:"end"`
+}
+
+// GetDays returns the value of Days.
+func (s *WorkingHours) GetDays() []Weekday {
+	return s.Days
+}
+
+// GetStart returns the value of Start.
+func (s *WorkingHours) GetStart() string {
+	return s.Start
+}
+
+// GetEnd returns the value of End.
+func (s *WorkingHours) GetEnd() string {
+	return s.End
+}
+
+// SetDays sets the value of Days.
+func (s *WorkingHours) SetDays(val []Weekday) {
+	s.Days = val
+}
+
+// SetStart sets the value of Start.
+func (s *WorkingHours) SetStart(val string) {
+	s.Start = val
+}
+
+// SetEnd sets the value of End.
+func (s *WorkingHours) SetEnd(val string) {
+	s.End = val
 }

@@ -20,7 +20,7 @@ local all = (lint) {
     check = "mise run test"
   }
   ["e2e"] {
-    glob = List("frontend/**")
+    glob = List("frontend/**", "backend/**")
     depends = List("build")
     check = "mise run test:e2e"
   }
