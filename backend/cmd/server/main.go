@@ -1,4 +1,4 @@
-// Command server runs the call booking API.
+// Command server runs the call booking API and, when STATIC_DIR is set, serves the frontend build from it.
 package main
 
 import (
@@ -21,6 +21,9 @@ func run() error {
 	srv, err := server.New(time.Now)
 	if err != nil {
 		return err
+	}
+	if dir := os.Getenv("STATIC_DIR"); dir != "" {
+		srv = server.WithStatic(srv, os.DirFS(dir))
 	}
 	port := os.Getenv("PORT")
 	if port == "" {
