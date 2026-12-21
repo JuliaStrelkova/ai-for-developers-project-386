@@ -49,3 +49,13 @@ func (UnimplementedHandler) GetOwner(ctx context.Context) (r *Owner, _ error) {
 func (UnimplementedHandler) ListEventTypes(ctx context.Context) (r []EventType, _ error) {
 	return r, ht.ErrNotImplemented
 }
+
+// ListSlots implements listSlots operation.
+//
+// Все свободные слоты окна записи для типа события, по
+// возрастанию начала.
+//
+// GET /api/event-types/{id}/slots
+func (UnimplementedHandler) ListSlots(ctx context.Context, params ListSlotsParams) (r ListSlotsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}

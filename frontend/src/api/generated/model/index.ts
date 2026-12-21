@@ -12,5 +12,6 @@ export * from './eventTypeDurationMinutes';
 export * from './health';
 export * from './healthStatus';
 export * from './owner';
+export * from './slot';
 export * from './weekday';
 export * from './workingHours';

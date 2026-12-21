@@ -89,6 +89,12 @@ model EventType {
   durationMinutes: DurationMinutes;
 }
 
+/** Свободный интервал длительностью в тип события. Времена в часовом поясе владельца. */
+model Slot {
+  start: offsetDateTime;
+  end: offsetDateTime;
+}
+
 @tag("system")
 @route("/api/health")
 @get
@@ -117,3 +123,9 @@ op createEventType(@body body: EventType): {
 @route("/api/event-types/{id}")
 @get
 op getEventType(@path id: string): EventType | NotFoundResponse;
+
+/** Все свободные слоты окна записи для типа события, по возрастанию начала. */
+@tag("event-types")
+@route("/api/event-types/{id}/slots")
+@get
+op listSlots(@path id: string): Slot[] | NotFoundResponse;

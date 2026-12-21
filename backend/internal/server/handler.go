@@ -17,14 +17,16 @@ import (
 )
 
 // New returns the HTTP handler of the API with an empty in-memory calendar.
-func New() (http.Handler, error) {
-	h := &handler{owner: calendar.DefaultOwner(), store: calendar.NewStore()}
+// now is the clock the booking window is computed from.
+func New(now func() time.Time) (http.Handler, error) {
+	h := &handler{owner: calendar.DefaultOwner(), store: calendar.NewStore(), now: now}
 	return api.NewServer(h, api.WithErrorHandler(writeError))
 }
 
 type handler struct {
 	owner calendar.Owner
 	store *calendar.Store
+	now   func() time.Time
 }
 
 var _ api.Handler = (*handler)(nil)
@@ -88,9 +90,23 @@ func (h *handler) CreateEventType(_ context.Context, req *api.EventType) (api.Cr
 func (h *handler) GetEventType(_ context.Context, p api.GetEventTypeParams) (api.GetEventTypeRes, error) {
 	et, ok := h.store.EventType(p.ID)
 	if !ok {
-		return &api.Error{Message: fmt.Sprintf("Тип события «%s» не найден", p.ID)}, nil
+		return notFound(p.ID), nil
 	}
 	res := toAPIEventType(et)
+	return &res, nil
+}
+
+// ListSlots returns the free slots of the booking window for one event type.
+func (h *handler) ListSlots(_ context.Context, p api.ListSlotsParams) (api.ListSlotsRes, error) {
+	et, ok := h.store.EventType(p.ID)
+	if !ok {
+		return notFound(p.ID), nil
+	}
+	slots := h.owner.Slots(et.Duration, h.now())
+	res := make(api.ListSlotsOKApplicationJSON, len(slots))
+	for i, s := range slots {
+		res[i] = api.Slot{Start: s.Start, End: s.End}
+	}
 	return &res, nil
 }
 
@@ -101,6 +117,10 @@ func toAPIEventType(et calendar.EventType) api.EventType {
 		Description:     et.Description,
 		DurationMinutes: api.EventTypeDurationMinutes(et.Duration / time.Minute),
 	}
+}
+
+func notFound(id string) *api.Error {
+	return &api.Error{Message: fmt.Sprintf("Тип события «%s» не найден", id)}
 }
 
 var weekdays = map[time.Weekday]api.Weekday{

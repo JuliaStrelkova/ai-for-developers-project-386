@@ -156,6 +156,14 @@ func (s HealthStatus) Validate() error {
 	}
 }
 
+func (s ListSlotsOKApplicationJSON) Validate() error {
+	alias := ([]Slot)(s)
+	if alias == nil {
+		return errors.New("nil is invalid value")
+	}
+	return nil
+}
+
 func (s *Owner) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

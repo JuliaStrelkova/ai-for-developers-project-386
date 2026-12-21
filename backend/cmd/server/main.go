@@ -18,7 +18,7 @@ func main() {
 }
 
 func run() error {
-	srv, err := server.New()
+	srv, err := server.New(time.Now)
 	if err != nil {
 		return err
 	}

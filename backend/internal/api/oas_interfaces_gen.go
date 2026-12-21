@@ -8,3 +8,7 @@ type CreateEventTypeRes interface {
 type GetEventTypeRes interface {
 	getEventTypeRes()
 }
+
+type ListSlotsRes interface {
+	listSlotsRes()
+}

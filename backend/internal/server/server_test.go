@@ -3,10 +3,12 @@ package server_test
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/api"
 	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/server"
@@ -17,9 +19,20 @@ type testAPI struct {
 	url string
 }
 
+// moscow is the owner's time zone; tests state the clock in it.
+var moscow = time.FixedZone("MSK", 3*60*60)
+
+// wednesday is the default test clock: Wednesday 13 January 2027, 10:15 in Moscow.
+var wednesday = time.Date(2027, time.January, 13, 10, 15, 0, 0, moscow)
+
 func newAPI(t *testing.T) testAPI {
 	t.Helper()
-	h, err := server.New()
+	return newAPIAt(t, wednesday)
+}
+
+func newAPIAt(t *testing.T, now time.Time) testAPI {
+	t.Helper()
+	h, err := server.New(func() time.Time { return now })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,10 +45,10 @@ func newAPI(t *testing.T) testAPI {
 	return testAPI{Client: client, url: ts.URL}
 }
 
-// postRaw sends a body the typed client refuses to build, to exercise server-side validation.
-func (a testAPI) postRaw(t *testing.T, path, body string) (int, api.Error) {
+// raw sends a request bypassing the typed client: for bodies it refuses to build and for wire-format checks.
+func (a testAPI) raw(t *testing.T, method, path, body string) (int, []byte) {
 	t.Helper()
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, a.url+path, strings.NewReader(body))
+	req, err := http.NewRequestWithContext(t.Context(), method, a.url+path, strings.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,11 +62,22 @@ func (a testAPI) postRaw(t *testing.T, path, body string) (int, api.Error) {
 			t.Error(err)
 		}
 	}()
-	var e api.Error
-	if err := json.NewDecoder(res.Body).Decode(&e); err != nil {
-		t.Fatalf("decode error body: %v", err)
+	got, err := io.ReadAll(res.Body)
+	if err != nil {
+		t.Fatal(err)
 	}
-	return res.StatusCode, e
+	return res.StatusCode, got
+}
+
+// postRaw sends a body the typed client refuses to build, to exercise server-side validation.
+func (a testAPI) postRaw(t *testing.T, path, body string) (int, api.Error) {
+	t.Helper()
+	code, got := a.raw(t, http.MethodPost, path, body)
+	var e api.Error
+	if err := json.Unmarshal(got, &e); err != nil {
+		t.Fatalf("decode error body %q: %v", got, err)
+	}
+	return code, e
 }
 
 func intro() api.EventType {

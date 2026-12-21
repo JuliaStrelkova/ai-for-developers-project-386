@@ -26,7 +26,8 @@ import type {
 
 import type {
   Error,
-  EventType
+  EventType,
+  Slot
 } from '../model';
 
 
@@ -394,6 +395,133 @@ export function useGetEventType<TData = Awaited<ReturnType<typeof getEventType>>
   const queryOptions = getGetEventTypeQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventType>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type listSlotsResponse200 = {
+  data: Slot[]
+  status: 200
+}
+
+export type listSlotsResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type listSlotsResponseSuccess = (listSlotsResponse200) & {
+  headers: Headers;
+};
+export type listSlotsResponseError = (listSlotsResponse404) & {
+  headers: Headers;
+};
+
+export type listSlotsResponse = (listSlotsResponseSuccess | listSlotsResponseError)
+
+export const getListSlotsUrl = (id: string,) => {
+
+
+
+
+  return `/api/event-types/${id}/slots`
+}
+
+/**
+ * Все свободные слоты окна записи для типа события, по возрастанию начала.
+ */
+export const listSlots = async (id: string, options?: RequestInit): Promise<listSlotsResponse> => {
+
+  const res = await fetch(getListSlotsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listSlotsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listSlotsResponse
+}
+
+
+
+
+
+export const getListSlotsQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/event-types/${id}/slots`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listSlots>>, Error>;
+    }
+
+
+export const getListSlotsQueryOptions = <TData = Awaited<ReturnType<typeof listSlots>>, TError = Error>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSlotsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSlots>>> = ({ signal }) => listSlots(id, { signal, ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> }
+}
+
+export type ListSlotsQueryResult = NonNullable<Awaited<ReturnType<typeof listSlots>>>
+export type ListSlotsQueryError = Error
+
+
+/** Все свободные слоты окна записи для типа события, по возрастанию начала. */
+export function useListSlots<TData = Awaited<ReturnType<typeof listSlots>>, TError = Error>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSlots>>,
+          TError,
+          Awaited<ReturnType<typeof listSlots>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> }
+/** Все свободные слоты окна записи для типа события, по возрастанию начала. */
+export function useListSlots<TData = Awaited<ReturnType<typeof listSlots>>, TError = Error>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSlots>>,
+          TError,
+          Awaited<ReturnType<typeof listSlots>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> }
+/** Все свободные слоты окна записи для типа события, по возрастанию начала. */
+export function useListSlots<TData = Awaited<ReturnType<typeof listSlots>>, TError = Error>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> }
+/** Все свободные слоты окна записи для типа события, по возрастанию начала. */
+export function useListSlots<TData = Awaited<ReturnType<typeof listSlots>>, TError = Error>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSlots>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> } {
+
+  const queryOptions = getListSlotsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSlots>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
