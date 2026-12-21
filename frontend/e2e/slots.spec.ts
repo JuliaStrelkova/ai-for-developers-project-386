@@ -32,7 +32,9 @@ test('гость видит свободные слоты типа событи�
     expect(t).toMatch(/^(09|1[0-7]):(00|30)$/)
   }
 
-  const slot = slots.first()
-  await slot.click()
-  await expect(slot).toHaveAttribute('aria-pressed', 'true')
+  // Picking a slot opens the guest form for that time.
+  const time = times[0]
+  await slots.first().click()
+  await expect(page.getByLabel('Имя')).toBeVisible()
+  await expect(page.getByText(new RegExp(`^${time} – `))).toBeVisible()
 })

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.0.0
  */
 
+export * from './booking';
+export * from './bookingRequest';
 export * from './error';
 export * from './eventType';
 export * from './eventTypeDurationMinutes';

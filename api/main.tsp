@@ -95,6 +95,38 @@ model Slot {
   end: offsetDateTime;
 }
 
+/** Данные гостя для бронирования слота. Конец интервала сервер считает по длительности типа события. */
+model BookingRequest {
+  eventTypeId: string;
+
+  /** Старт одного из свободных слотов этого типа события. */
+  start: offsetDateTime;
+
+  @minLength(1)
+  @maxLength(100)
+  @pattern("\\S")
+  guestName: string;
+
+  @maxLength(254)
+  @pattern("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+  guestEmail: string;
+
+  @maxLength(1000)
+  comment?: string;
+}
+
+/** Занятый гостем интервал конкретного типа события. */
+model Booking {
+  id: string;
+  eventTypeId: string;
+  start: offsetDateTime;
+  end: offsetDateTime;
+  guestName: string;
+  guestEmail: string;
+  comment?: string;
+  createdAt: offsetDateTime;
+}
+
 @tag("system")
 @route("/api/health")
 @get
@@ -129,3 +161,15 @@ op getEventType(@path id: string): EventType | NotFoundResponse;
 @route("/api/event-types/{id}/slots")
 @get
 op listSlots(@path id: string): Slot[] | NotFoundResponse;
+
+/**
+ * Забронировать слот. 400, если старт не является слотом окна записи (вне сетки, рабочих часов, окна или в прошлом);
+ * 404, если типа события нет; 409, если интервал пересекается с любым существующим бронированием.
+ */
+@tag("bookings")
+@route("/api/bookings")
+@post
+op createBooking(@body body: BookingRequest): {
+  @statusCode _: 201;
+  @body body: Booking;
+} | BadRequestResponse | NotFoundResponse | ConflictResponse;

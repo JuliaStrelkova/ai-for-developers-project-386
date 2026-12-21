@@ -8,6 +8,15 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// CreateBooking implements createBooking operation.
+	//
+	// Забронировать слот. 400, если старт не является слотом
+	// окна записи (вне сетки, рабочих часов, окна или в
+	// прошлом); 404, если типа события нет; 409, если интервал
+	// пересекается с любым существующим бронированием.
+	//
+	// POST /api/bookings
+	CreateBooking(ctx context.Context, req *BookingRequest) (CreateBookingRes, error)
 	// CreateEventType implements createEventType operation.
 	//
 	// Создать тип события. 409, если id уже занят.

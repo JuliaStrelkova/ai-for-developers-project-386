@@ -1,4 +1,5 @@
 import {
+  Alert,
   Anchor,
   Badge,
   Button,
@@ -12,11 +13,16 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconWorld } from '@tabler/icons-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
-import { useGetEventType, useListSlots } from '../api/generated/event-types/event-types'
-import type { EventType, Owner, Slot } from '../api/generated/model'
+import {
+  getListSlotsQueryKey,
+  useGetEventType,
+  useListSlots,
+} from '../api/generated/event-types/event-types'
+import type { Booking, EventType, Owner, Slot } from '../api/generated/model'
 import { useGetOwner } from '../api/generated/owner/owner'
 import { formatDuration } from '../format'
 import {
@@ -29,6 +35,7 @@ import {
   weekdayIndex,
 } from '../ownerTime'
 import Page from '../Page'
+import { BookingConfirmation, BookingForm } from './BookingForm'
 
 export default function EventTypePage() {
   const { id = '' } = useParams()
@@ -100,10 +107,21 @@ function BookingScreen({
   const windowDays = Array.from({ length: owner.bookingWindowDays }, (_, i) => addDays(today, i))
   const firstAvailable = windowDays.find((d) => slotsByDay.has(d))
 
+  const queryClient = useQueryClient()
   const [pickedDay, setDay] = useState<string>()
-  const [pickedStart, setStart] = useState<string>()
-  const day = pickedDay ?? firstAvailable
+  const [pickedSlot, setSlot] = useState<Slot>()
+  const [booked, setBooked] = useState<Booking>()
+  const [conflict, setConflict] = useState<string>()
+  // A picked day that lost its last slot (taken by someone else) falls back to the first bookable day.
+  const day = pickedDay && slotsByDay.has(pickedDay) ? pickedDay : firstAvailable
   const daySlots = day ? (slotsByDay.get(day) ?? []) : []
+
+  const refreshSlots = () =>
+    queryClient.invalidateQueries({ queryKey: getListSlotsQueryKey(eventType.id) })
+
+  if (booked) {
+    return <BookingConfirmation booking={booked} eventType={eventType} timeZone={tz} />
+  }
 
   return (
     <Paper withBorder radius="lg">
@@ -133,20 +151,43 @@ function BookingScreen({
             selected={day}
             onSelect={(d) => {
               setDay(d)
-              setStart(undefined)
+              setSlot(undefined)
             }}
           />
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 4 }} p="lg">
-          {day ? (
+          {pickedSlot ? (
+            <BookingForm
+              eventType={eventType}
+              slot={pickedSlot}
+              timeZone={tz}
+              onBooked={(b) => {
+                setBooked(b)
+                void refreshSlots()
+              }}
+              onConflict={(message) => {
+                setConflict(message)
+                setSlot(undefined)
+                void refreshSlots()
+              }}
+              onBack={() => setSlot(undefined)}
+            />
+          ) : day ? (
             <Stack gap="xs">
+              {conflict && (
+                <Alert color="red" withCloseButton onClose={() => setConflict(undefined)}>
+                  {conflict}
+                </Alert>
+              )}
               <Text fw={600}>{formatDay(day)}</Text>
               {daySlots.map((s) => (
                 <Button
                   key={s.start}
-                  variant={s.start === pickedStart ? 'filled' : 'outline'}
-                  aria-pressed={s.start === pickedStart}
-                  onClick={() => setStart(s.start)}
+                  variant="outline"
+                  onClick={() => {
+                    setConflict(undefined)
+                    setSlot(s)
+                  }}
                 >
                   {formatTime(s.start, tz)}
                 </Button>

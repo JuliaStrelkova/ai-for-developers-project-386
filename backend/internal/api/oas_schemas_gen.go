@@ -8,6 +8,175 @@ import (
 	"github.com/go-faster/errors"
 )
 
+// Занятый гостем интервал конкретного типа события.
+// Ref: #/components/schemas/Booking
+type Booking struct {
+	ID          string    `json:"id"`
+	EventTypeId string    `json:"eventTypeId"`
+	Start       time.Time `json:"start"`
+	End         time.Time `json:"end"`
+	GuestName   string    `json:"guestName"`
+	GuestEmail  string    `json:"guestEmail"`
+	Comment     OptString `json:"comment"`
+	CreatedAt   time.Time `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *Booking) GetID() string {
+	return s.ID
+}
+
+// GetEventTypeId returns the value of EventTypeId.
+func (s *Booking) GetEventTypeId() string {
+	return s.EventTypeId
+}
+
+// GetStart returns the value of Start.
+func (s *Booking) GetStart() time.Time {
+	return s.Start
+}
+
+// GetEnd returns the value of End.
+func (s *Booking) GetEnd() time.Time {
+	return s.End
+}
+
+// GetGuestName returns the value of GuestName.
+func (s *Booking) GetGuestName() string {
+	return s.GuestName
+}
+
+// GetGuestEmail returns the value of GuestEmail.
+func (s *Booking) GetGuestEmail() string {
+	return s.GuestEmail
+}
+
+// GetComment returns the value of Comment.
+func (s *Booking) GetComment() OptString {
+	return s.Comment
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *Booking) GetCreatedAt() time.Time {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *Booking) SetID(val string) {
+	s.ID = val
+}
+
+// SetEventTypeId sets the value of EventTypeId.
+func (s *Booking) SetEventTypeId(val string) {
+	s.EventTypeId = val
+}
+
+// SetStart sets the value of Start.
+func (s *Booking) SetStart(val time.Time) {
+	s.Start = val
+}
+
+// SetEnd sets the value of End.
+func (s *Booking) SetEnd(val time.Time) {
+	s.End = val
+}
+
+// SetGuestName sets the value of GuestName.
+func (s *Booking) SetGuestName(val string) {
+	s.GuestName = val
+}
+
+// SetGuestEmail sets the value of GuestEmail.
+func (s *Booking) SetGuestEmail(val string) {
+	s.GuestEmail = val
+}
+
+// SetComment sets the value of Comment.
+func (s *Booking) SetComment(val OptString) {
+	s.Comment = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *Booking) SetCreatedAt(val time.Time) {
+	s.CreatedAt = val
+}
+
+func (*Booking) createBookingRes() {}
+
+// Данные гостя для бронирования слота. Конец интервала
+// сервер считает по длительности типа события.
+// Ref: #/components/schemas/BookingRequest
+type BookingRequest struct {
+	EventTypeId string `json:"eventTypeId"`
+	// Старт одного из свободных слотов этого типа события.
+	Start      time.Time `json:"start"`
+	GuestName  string    `json:"guestName"`
+	GuestEmail string    `json:"guestEmail"`
+	Comment    OptString `json:"comment"`
+}
+
+// GetEventTypeId returns the value of EventTypeId.
+func (s *BookingRequest) GetEventTypeId() string {
+	return s.EventTypeId
+}
+
+// GetStart returns the value of Start.
+func (s *BookingRequest) GetStart() time.Time {
+	return s.Start
+}
+
+// GetGuestName returns the value of GuestName.
+func (s *BookingRequest) GetGuestName() string {
+	return s.GuestName
+}
+
+// GetGuestEmail returns the value of GuestEmail.
+func (s *BookingRequest) GetGuestEmail() string {
+	return s.GuestEmail
+}
+
+// GetComment returns the value of Comment.
+func (s *BookingRequest) GetComment() OptString {
+	return s.Comment
+}
+
+// SetEventTypeId sets the value of EventTypeId.
+func (s *BookingRequest) SetEventTypeId(val string) {
+	s.EventTypeId = val
+}
+
+// SetStart sets the value of Start.
+func (s *BookingRequest) SetStart(val time.Time) {
+	s.Start = val
+}
+
+// SetGuestName sets the value of GuestName.
+func (s *BookingRequest) SetGuestName(val string) {
+	s.GuestName = val
+}
+
+// SetGuestEmail sets the value of GuestEmail.
+func (s *BookingRequest) SetGuestEmail(val string) {
+	s.GuestEmail = val
+}
+
+// SetComment sets the value of Comment.
+func (s *BookingRequest) SetComment(val OptString) {
+	s.Comment = val
+}
+
+type CreateBookingBadRequest Error
+
+func (*CreateBookingBadRequest) createBookingRes() {}
+
+type CreateBookingConflict Error
+
+func (*CreateBookingConflict) createBookingRes() {}
+
+type CreateBookingNotFound Error
+
+func (*CreateBookingNotFound) createBookingRes() {}
+
 type CreateEventTypeBadRequest Error
 
 func (*CreateEventTypeBadRequest) createEventTypeRes() {}
@@ -170,6 +339,52 @@ func (s *HealthStatus) UnmarshalText(data []byte) error {
 type ListSlotsOKApplicationJSON []Slot
 
 func (*ListSlotsOKApplicationJSON) listSlotsRes() {}
+
+// NewOptString returns new OptString with value set to v.
+func NewOptString(v string) OptString {
+	return OptString{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptString is optional string.
+type OptString struct {
+	Value string
+	Set   bool
+}
+
+// IsSet returns true if OptString was set.
+func (o OptString) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptString) Reset() {
+	var v string
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptString) SetTo(v string) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptString) Get() (v string, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptString) Or(d string) string {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
 
 // Единственный заранее заданный профиль владельца
 // календаря.
