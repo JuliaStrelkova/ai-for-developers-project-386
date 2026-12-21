@@ -55,6 +55,16 @@ func (UnimplementedHandler) GetOwner(ctx context.Context) (r *Owner, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
+// ListBookings implements listBookings operation.
+//
+// Предстоящие бронирования всех типов событий (ещё не
+// закончившиеся), по возрастанию начала.
+//
+// GET /api/bookings
+func (UnimplementedHandler) ListBookings(ctx context.Context) (r []Booking, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListEventTypes implements listEventTypes operation.
 //
 // GET /api/event-types

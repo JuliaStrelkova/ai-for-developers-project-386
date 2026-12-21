@@ -25,7 +25,7 @@ test('шапка ведёт на запись и в админку', async ({ pa
 
   await header.getByRole('link', { name: 'Админка' }).click()
   await expect(page).toHaveURL('/admin')
-  await expect(page.getByRole('heading', { name: 'Типы событий' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Админка' })).toBeVisible()
 
   await header.getByRole('link', { name: 'Calendar' }).click()
   await expect(page).toHaveURL('/')

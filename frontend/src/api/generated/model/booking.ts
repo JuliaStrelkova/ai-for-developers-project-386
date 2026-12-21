@@ -12,6 +12,7 @@
 export interface Booking {
   id: string;
   eventTypeId: string;
+  eventTypeTitle: string;
   start: string;
   end: string;
   guestName: string;

@@ -2,6 +2,7 @@ package calendar
 
 import (
 	"errors"
+	"slices"
 	"sync"
 	"time"
 )
@@ -18,6 +19,8 @@ type EventType struct {
 type Booking struct {
 	ID          string
 	EventTypeID string
+	// EventTypeTitle is a snapshot: event types never change after creation.
+	EventTypeTitle string
 	Interval
 	GuestName  string
 	GuestEmail string
@@ -101,4 +104,18 @@ func (s *Store) Busy() []Interval {
 		busy[i] = b.Interval
 	}
 	return busy
+}
+
+// Upcoming returns the bookings that have not ended by now, of every event type, earliest first.
+func (s *Store) Upcoming(now time.Time) []Booking {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var upcoming []Booking
+	for _, b := range s.bookings {
+		if b.End.After(now) {
+			upcoming = append(upcoming, b)
+		}
+	}
+	slices.SortFunc(upcoming, func(a, b Booking) int { return a.Start.Compare(b.Start) })
+	return upcoming
 }

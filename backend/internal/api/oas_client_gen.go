@@ -55,6 +55,13 @@ type Invoker interface {
 	//
 	// GET /api/owner
 	GetOwner(ctx context.Context) (*Owner, error)
+	// ListBookings invokes listBookings operation.
+	//
+	// Предстоящие бронирования всех типов событий (ещё не
+	// закончившиеся), по возрастанию начала.
+	//
+	// GET /api/bookings
+	ListBookings(ctx context.Context) ([]Booking, error)
 	// ListEventTypes invokes listEventTypes operation.
 	//
 	// GET /api/event-types
@@ -521,6 +528,87 @@ func (c *Client) sendGetOwner(ctx context.Context) (res *Owner, err error) {
 
 	stage = "DecodeResponse"
 	result, err := decodeGetOwnerResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListBookings invokes listBookings operation.
+//
+// Предстоящие бронирования всех типов событий (ещё не
+// закончившиеся), по возрастанию начала.
+//
+// GET /api/bookings
+func (c *Client) ListBookings(ctx context.Context) ([]Booking, error) {
+	res, err := c.sendListBookings(ctx)
+	return res, err
+}
+
+func (c *Client) sendListBookings(ctx context.Context) (res []Booking, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("listBookings"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/bookings"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListBookingsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/bookings"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListBookingsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

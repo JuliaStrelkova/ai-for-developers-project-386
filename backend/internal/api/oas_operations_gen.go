@@ -11,6 +11,7 @@ const (
 	GetEventTypeOperation    OperationName = "GetEventType"
 	GetHealthOperation       OperationName = "GetHealth"
 	GetOwnerOperation        OperationName = "GetOwner"
+	ListBookingsOperation    OperationName = "ListBookings"
 	ListEventTypesOperation  OperationName = "ListEventTypes"
 	ListSlotsOperation       OperationName = "ListSlots"
 )
