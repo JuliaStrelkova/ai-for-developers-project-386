@@ -6,6 +6,8 @@
     "api/openapi.yaml",
     "frontend/src/api/generated/**",
     "frontend/dist/**",
-    "pnpm-lock.yaml"
+    "pnpm-lock.yaml",
+    "CHANGELOG.md",
+    ".release-please-manifest.json"
   ]
 }
