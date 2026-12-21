@@ -78,5 +78,7 @@ run = "cd backend && exec go run ./cmd/server"
 ready_port = 8080
 
 [daemons.frontend]
-run = "cd frontend && exec vite --port 5173 --strictPort"
+# pitchfork's ready_port probes 127.0.0.1 only, while Vite's default `localhost` binds just ::1 on macOS:
+# without an explicit IPv4 host the daemon never becomes ready and `mise daemons start` hangs.
+run = "cd frontend && exec vite --host 127.0.0.1 --port 5173 --strictPort"
 ready_port = 5173
