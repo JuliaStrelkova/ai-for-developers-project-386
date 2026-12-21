@@ -31,7 +31,9 @@ export default function Layout() {
           </Group>
         </Container>
       </Box>
-      <Outlet />
+      <Box component="main" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <Outlet />
+      </Box>
     </Box>
   )
 }

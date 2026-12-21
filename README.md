@@ -65,7 +65,7 @@
 - **Бекенд:** Go, `net/http`. Сервер, роутер и валидация запросов генерируются [ogen](https://ogen.dev/)
 - **Фронтенд:** React, Vite, Mantine, TanStack Query. SDK генерирует [orval](https://orval.dev/)
 - **Окружение и проверки:** [mise](https://mise.jdx.dev/) (версии, задачи, daemons), [hk](https://hk.jdx.dev/) (git-хуки)
-- **Линтеры и тесты:** golangci-lint, oxlint, oxfmt, arbitre, `go test`
+- **Линтеры и тесты:** golangci-lint, oxlint, oxfmt, arbitre, `go test`, Playwright (e2e)
 - **CI:** GitHub Actions, `mise run check` на каждый push
 
 ## Установка

@@ -11,6 +11,7 @@
 - `mise run check`: все проверки, то же, что CI (`hk check --all`). Перед коммитом зелёный.
 - `mise run lint` / `mise run fix`: линтеры (golangci-lint, oxlint, oxfmt, arbitre) / автофиксы
 - `mise run test`: Go-тесты. Один тест: `go -C backend test ./internal/server -run TestHealth`
+- `mise run test:e2e`: Playwright e2e на prod-сборке фронта (`frontend/e2e/`). Один тест: `pnpm --dir frontend exec playwright test -g "<имя>"`
 - `mise run build`: Go-бинарь + `tsc` и `vite build`
 - `mise run gen`: перегенерировать код из контракта
 

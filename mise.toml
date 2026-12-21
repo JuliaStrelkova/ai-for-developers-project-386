@@ -20,7 +20,12 @@ _.path = ["{{config_root}}/node_modules/.bin", "{{config_root}}/frontend/node_mo
 
 [tasks.setup]
 description = "Install dependencies and git hooks"
-run = ["pnpm install --frozen-lockfile", "go -C backend mod download", "hk install"]
+run = [
+  "pnpm install --frozen-lockfile",
+  "pnpm --dir frontend exec playwright install chromium",
+  "go -C backend mod download",
+  "hk install",
+]
 
 [tasks.gen]
 description = "Regenerate OpenAPI, Go server and TS client from api/main.tsp"
@@ -46,6 +51,11 @@ run = "hk check --all --step golangci_lint --step oxfmt --step oxlint --step arb
 [tasks.test]
 description = "Run tests"
 run = "go -C backend test ./..."
+
+[tasks."test:e2e"]
+description = "Run Playwright e2e tests against a production build"
+dir = "frontend"
+run = "playwright test"
 
 [tasks.build]
 description = "Build backend binary and frontend bundle (includes tsc)"

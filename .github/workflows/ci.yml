@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
+      - name: System deps for Playwright Chromium
+        run: pnpm --dir frontend exec playwright install-deps chromium
       - run: mise run check
       - name: Conventional Commits in this push
         shell: bash
