@@ -1,22 +1,32 @@
-import { Badge, Container, Group, Title } from '@mantine/core'
+import { BrowserRouter, Route, Routes } from 'react-router'
 
-import { useGetHealth } from './api/generated/system/system'
+import Layout from './Layout'
+import HomePage from './pages/HomePage'
+import StubPage from './pages/StubPage'
 
 export default function App() {
-  const health = useGetHealth()
-  const status =
-    health.data?.status === 200
-      ? health.data.data.status
-      : health.isPending
-        ? 'loading'
-        : 'unavailable'
-
   return (
-    <Container py="xl">
-      <Group justify="space-between">
-        <Title order={1}>Запись на звонок</Title>
-        <Badge color={status === 'ok' ? 'green' : 'gray'}>API: {status}</Badge>
-      </Group>
-    </Container>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route
+            path="book"
+            element={
+              <StubPage title="Запись на звонок" text="Скоро здесь будет выбор типа встречи." />
+            }
+          />
+          <Route
+            path="admin"
+            element={
+              <StubPage
+                title="Админка"
+                text="Скоро здесь будут типы встреч и предстоящие встречи."
+              />
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
