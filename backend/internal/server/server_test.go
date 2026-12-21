@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -32,7 +33,24 @@ func newAPI(t *testing.T) testAPI {
 
 func newAPIAt(t *testing.T, now time.Time) testAPI {
 	t.Helper()
-	h, err := server.New(func() time.Time { return now })
+	return newAPIWithClock(t, func() time.Time { return now })
+}
+
+// testClock is a clock a test moves between requests; the server reads it from its own goroutines.
+type testClock struct{ now atomic.Pointer[time.Time] }
+
+func newTestClock(now time.Time) *testClock {
+	c := &testClock{}
+	c.Set(now)
+	return c
+}
+
+func (c *testClock) Set(now time.Time) { c.now.Store(&now) }
+func (c *testClock) Now() time.Time    { return *c.now.Load() }
+
+func newAPIWithClock(t *testing.T, now func() time.Time) testAPI {
+	t.Helper()
+	h, err := server.New(now)
 	if err != nil {
 		t.Fatal(err)
 	}

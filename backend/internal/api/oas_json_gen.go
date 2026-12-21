@@ -30,6 +30,10 @@ func (s *Booking) encodeFields(e *jx.Encoder) {
 		e.Str(s.EventTypeId)
 	}
 	{
+		e.FieldStart("eventTypeTitle")
+		e.Str(s.EventTypeTitle)
+	}
+	{
 		e.FieldStart("start")
 		json.EncodeDateTime(e, s.Start)
 	}
@@ -57,15 +61,16 @@ func (s *Booking) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfBooking = [8]string{
+var jsonFieldsNameOfBooking = [9]string{
 	0: "id",
 	1: "eventTypeId",
-	2: "start",
-	3: "end",
-	4: "guestName",
-	5: "guestEmail",
-	6: "comment",
-	7: "createdAt",
+	2: "eventTypeTitle",
+	3: "start",
+	4: "end",
+	5: "guestName",
+	6: "guestEmail",
+	7: "comment",
+	8: "createdAt",
 }
 
 // Decode decodes Booking from json.
@@ -73,7 +78,7 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode Booking to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -101,8 +106,20 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"eventTypeId\"")
 			}
-		case "start":
+		case "eventTypeTitle":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.EventTypeTitle = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"eventTypeTitle\"")
+			}
+		case "start":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.Start = v
@@ -114,7 +131,7 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"start\"")
 			}
 		case "end":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.End = v
@@ -126,7 +143,7 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"end\"")
 			}
 		case "guestName":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.GuestName = string(v)
@@ -138,7 +155,7 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"guestName\"")
 			}
 		case "guestEmail":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Str()
 				s.GuestEmail = string(v)
@@ -160,7 +177,7 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"comment\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -180,8 +197,9 @@ func (s *Booking) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b10111111,
+	for i, mask := range [2]uint8{
+		0b01111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

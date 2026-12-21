@@ -119,6 +119,7 @@ model BookingRequest {
 model Booking {
   id: string;
   eventTypeId: string;
+  eventTypeTitle: string;
   start: offsetDateTime;
   end: offsetDateTime;
   guestName: string;
@@ -161,6 +162,12 @@ op getEventType(@path id: string): EventType | NotFoundResponse;
 @route("/api/event-types/{id}/slots")
 @get
 op listSlots(@path id: string): Slot[] | NotFoundResponse;
+
+/** Предстоящие бронирования всех типов событий (ещё не закончившиеся), по возрастанию начала. */
+@tag("bookings")
+@route("/api/bookings")
+@get
+op listBookings(): Booking[];
 
 /**
  * Забронировать слот. 400, если старт не является слотом окна записи (вне сетки, рабочих часов, окна или в прошлом);

@@ -126,13 +126,14 @@ func (h *handler) CreateBooking(_ context.Context, req *api.BookingRequest) (api
 	}
 	start := req.Start.In(h.owner.Location)
 	b := calendar.Booking{
-		ID:          rand.Text(),
-		EventTypeID: et.ID,
-		Interval:    calendar.Interval{Start: start, End: start.Add(et.Duration)},
-		GuestName:   strings.TrimSpace(req.GuestName),
-		GuestEmail:  req.GuestEmail,
-		Comment:     strings.TrimSpace(req.Comment.Or("")),
-		CreatedAt:   now.In(h.owner.Location),
+		ID:             rand.Text(),
+		EventTypeID:    et.ID,
+		EventTypeTitle: et.Title,
+		Interval:       calendar.Interval{Start: start, End: start.Add(et.Duration)},
+		GuestName:      strings.TrimSpace(req.GuestName),
+		GuestEmail:     req.GuestEmail,
+		Comment:        strings.TrimSpace(req.Comment.Or("")),
+		CreatedAt:      now.In(h.owner.Location),
 	}
 	if err := h.store.AddBooking(b); err != nil {
 		if errors.Is(err, calendar.ErrOverlap) {
@@ -143,15 +144,26 @@ func (h *handler) CreateBooking(_ context.Context, req *api.BookingRequest) (api
 	return toAPIBooking(b), nil
 }
 
+// ListBookings returns the upcoming bookings of every event type, earliest first.
+func (h *handler) ListBookings(context.Context) ([]api.Booking, error) {
+	bookings := h.store.Upcoming(h.now())
+	res := make([]api.Booking, len(bookings))
+	for i, b := range bookings {
+		res[i] = *toAPIBooking(b)
+	}
+	return res, nil
+}
+
 func toAPIBooking(b calendar.Booking) *api.Booking {
 	res := &api.Booking{
-		ID:          b.ID,
-		EventTypeId: b.EventTypeID,
-		Start:       b.Start,
-		End:         b.End,
-		GuestName:   b.GuestName,
-		GuestEmail:  b.GuestEmail,
-		CreatedAt:   b.CreatedAt,
+		ID:             b.ID,
+		EventTypeId:    b.EventTypeID,
+		EventTypeTitle: b.EventTypeTitle,
+		Start:          b.Start,
+		End:            b.End,
+		GuestName:      b.GuestName,
+		GuestEmail:     b.GuestEmail,
+		CreatedAt:      b.CreatedAt,
 	}
 	if b.Comment != "" {
 		res.Comment = api.NewOptString(b.Comment)

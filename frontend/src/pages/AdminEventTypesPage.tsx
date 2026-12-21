@@ -26,7 +26,6 @@ import {
 } from '../api/generated/event-types/event-types'
 import { EventTypeDurationMinutes } from '../api/generated/model'
 import { formatDuration } from '../format'
-import Page from '../Page'
 
 const durations = Object.values(EventTypeDurationMinutes).map((m) => ({
   value: String(m),
@@ -35,19 +34,14 @@ const durations = Object.values(EventTypeDurationMinutes).map((m) => ({
 
 export default function AdminEventTypesPage() {
   return (
-    <Page>
-      <Title order={2} mb="lg">
-        Типы событий
-      </Title>
-      <Grid gap="xl">
-        <Grid.Col span={{ base: 12, md: 5 }}>
-          <CreateEventTypeForm />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, md: 7 }}>
-          <EventTypesTable />
-        </Grid.Col>
-      </Grid>
-    </Page>
+    <Grid gap="xl">
+      <Grid.Col span={{ base: 12, md: 5 }}>
+        <CreateEventTypeForm />
+      </Grid.Col>
+      <Grid.Col span={{ base: 12, md: 7 }}>
+        <EventTypesTable />
+      </Grid.Col>
+    </Grid>
   )
 }
 

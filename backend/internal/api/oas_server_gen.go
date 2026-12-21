@@ -35,6 +35,13 @@ type Handler interface {
 	//
 	// GET /api/owner
 	GetOwner(ctx context.Context) (*Owner, error)
+	// ListBookings implements listBookings operation.
+	//
+	// Предстоящие бронирования всех типов событий (ещё не
+	// закончившиеся), по возрастанию начала.
+	//
+	// GET /api/bookings
+	ListBookings(ctx context.Context) ([]Booking, error)
 	// ListEventTypes implements listEventTypes operation.
 	//
 	// GET /api/event-types

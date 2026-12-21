@@ -11,14 +11,15 @@ import (
 // Занятый гостем интервал конкретного типа события.
 // Ref: #/components/schemas/Booking
 type Booking struct {
-	ID          string    `json:"id"`
-	EventTypeId string    `json:"eventTypeId"`
-	Start       time.Time `json:"start"`
-	End         time.Time `json:"end"`
-	GuestName   string    `json:"guestName"`
-	GuestEmail  string    `json:"guestEmail"`
-	Comment     OptString `json:"comment"`
-	CreatedAt   time.Time `json:"createdAt"`
+	ID             string    `json:"id"`
+	EventTypeId    string    `json:"eventTypeId"`
+	EventTypeTitle string    `json:"eventTypeTitle"`
+	Start          time.Time `json:"start"`
+	End            time.Time `json:"end"`
+	GuestName      string    `json:"guestName"`
+	GuestEmail     string    `json:"guestEmail"`
+	Comment        OptString `json:"comment"`
+	CreatedAt      time.Time `json:"createdAt"`
 }
 
 // GetID returns the value of ID.
@@ -29,6 +30,11 @@ func (s *Booking) GetID() string {
 // GetEventTypeId returns the value of EventTypeId.
 func (s *Booking) GetEventTypeId() string {
 	return s.EventTypeId
+}
+
+// GetEventTypeTitle returns the value of EventTypeTitle.
+func (s *Booking) GetEventTypeTitle() string {
+	return s.EventTypeTitle
 }
 
 // GetStart returns the value of Start.
@@ -69,6 +75,11 @@ func (s *Booking) SetID(val string) {
 // SetEventTypeId sets the value of EventTypeId.
 func (s *Booking) SetEventTypeId(val string) {
 	s.EventTypeId = val
+}
+
+// SetEventTypeTitle sets the value of EventTypeTitle.
+func (s *Booking) SetEventTypeTitle(val string) {
+	s.EventTypeTitle = val
 }
 
 // SetStart sets the value of Start.

@@ -81,3 +81,25 @@ test('форма проверяет имя и email', async ({ page, request }) 
   await expect(page.getByText('Укажите email')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Вы записаны' })).toHaveCount(0)
 })
+
+test('владелец видит запись гостя в предстоящих встречах', async ({ page, request }) => {
+  const title = `Разбор ${Date.now().toString(36)}`
+  const id = await createEventType(request, title)
+  await page.goto(`/book/${id}`)
+
+  const time = (await slotButtons(page).first().textContent())!
+  await slotButtons(page).first().click()
+  await fillGuest(page)
+  await page.getByRole('button', { name: 'Записаться' }).click()
+  await expect(page.getByRole('heading', { name: 'Вы записаны' })).toBeVisible()
+
+  await page.getByRole('banner').getByRole('link', { name: 'Админка' }).click()
+  await page.getByRole('tab', { name: 'Предстоящие встречи' }).click()
+  await expect(page).toHaveURL('/admin/bookings')
+
+  const row = page.getByRole('row', { name: new RegExp(title) })
+  await expect(row).toContainText(new RegExp(`${time} – `))
+  await expect(row).toContainText('Иван Петров')
+  await expect(row).toContainText('ivan@example.com')
+  await expect(row).toContainText('Обсудим проект')
+})
