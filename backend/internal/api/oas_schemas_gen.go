@@ -3,6 +3,8 @@
 package api
 
 import (
+	"time"
+
 	"github.com/go-faster/errors"
 )
 
@@ -32,6 +34,7 @@ func (s *Error) SetMessage(val string) {
 }
 
 func (*Error) getEventTypeRes() {}
+func (*Error) listSlotsRes()    {}
 
 // Тип события: шаблон встречи, на который гость
 // бронирует слот.
@@ -164,6 +167,10 @@ func (s *HealthStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+type ListSlotsOKApplicationJSON []Slot
+
+func (*ListSlotsOKApplicationJSON) listSlotsRes() {}
+
 // Единственный заранее заданный профиль владельца
 // календаря.
 // Ref: #/components/schemas/Owner
@@ -228,6 +235,34 @@ func (s *Owner) SetSlotStepMinutes(val int64) {
 // SetBookingWindowDays sets the value of BookingWindowDays.
 func (s *Owner) SetBookingWindowDays(val int64) {
 	s.BookingWindowDays = val
+}
+
+// Свободный интервал длительностью в тип события.
+// Времена в часовом поясе владельца.
+// Ref: #/components/schemas/Slot
+type Slot struct {
+	Start time.Time `json:"start"`
+	End   time.Time `json:"end"`
+}
+
+// GetStart returns the value of Start.
+func (s *Slot) GetStart() time.Time {
+	return s.Start
+}
+
+// GetEnd returns the value of End.
+func (s *Slot) GetEnd() time.Time {
+	return s.End
+}
+
+// SetStart sets the value of Start.
+func (s *Slot) SetStart(val time.Time) {
+	s.Start = val
+}
+
+// SetEnd sets the value of End.
+func (s *Slot) SetEnd(val time.Time) {
+	s.End = val
 }
 
 // Ref: #/components/schemas/Weekday

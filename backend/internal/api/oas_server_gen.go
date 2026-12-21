@@ -30,6 +30,13 @@ type Handler interface {
 	//
 	// GET /api/event-types
 	ListEventTypes(ctx context.Context) ([]EventType, error)
+	// ListSlots implements listSlots operation.
+	//
+	// Все свободные слоты окна записи для типа события, по
+	// возрастанию начала.
+	//
+	// GET /api/event-types/{id}/slots
+	ListSlots(ctx context.Context, params ListSlotsParams) (ListSlotsRes, error)
 }
 
 // Server implements http server based on OpenAPI v3 specification and
