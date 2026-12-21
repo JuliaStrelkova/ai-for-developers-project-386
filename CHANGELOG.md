@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/JuliaStrelkova/ai-for-developers-project-386/compare/v1.0.0...v1.1.0) (2026-12-21)
+
+
+### Features
+
+* docker image serving the API and the frontend ([#17](https://github.com/JuliaStrelkova/ai-for-developers-project-386/issues/17)) ([7aa86ee](https://github.com/JuliaStrelkova/ai-for-developers-project-386/commit/7aa86ee182e91a95f8de43171acf4fabe131c1a1)), refs [#16](https://github.com/JuliaStrelkova/ai-for-developers-project-386/issues/16)
+
 ## 1.0.0 (2026-12-21)
 
 
