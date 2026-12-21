@@ -13,6 +13,18 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// CreateBooking implements createBooking operation.
+//
+// Забронировать слот. 400, если старт не является слотом
+// окна записи (вне сетки, рабочих часов, окна или в
+// прошлом); 404, если типа события нет; 409, если интервал
+// пересекается с любым существующим бронированием.
+//
+// POST /api/bookings
+func (UnimplementedHandler) CreateBooking(ctx context.Context, req *BookingRequest) (r CreateBookingRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateEventType implements createEventType operation.
 //
 // Создать тип события. 409, если id уже занят.

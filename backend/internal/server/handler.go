@@ -3,10 +3,12 @@ package server
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -102,12 +104,59 @@ func (h *handler) ListSlots(_ context.Context, p api.ListSlotsParams) (api.ListS
 	if !ok {
 		return notFound(p.ID), nil
 	}
-	slots := h.owner.Slots(et.Duration, h.now())
+	slots := h.owner.Slots(et.Duration, h.now(), h.store.Busy())
 	res := make(api.ListSlotsOKApplicationJSON, len(slots))
 	for i, s := range slots {
 		res[i] = api.Slot{Start: s.Start, End: s.End}
 	}
 	return &res, nil
+}
+
+// CreateBooking books a free slot of an event type; the contract has already validated the guest's fields.
+func (h *handler) CreateBooking(_ context.Context, req *api.BookingRequest) (api.CreateBookingRes, error) {
+	et, ok := h.store.EventType(req.EventTypeId)
+	if !ok {
+		return &api.CreateBookingNotFound{Message: notFound(req.EventTypeId).Message}, nil
+	}
+	now := h.now()
+	if !h.owner.IsSlot(req.Start, et.Duration, now) {
+		return &api.CreateBookingBadRequest{
+			Message: "Это время недоступно для записи: выберите слот из календаря",
+		}, nil
+	}
+	start := req.Start.In(h.owner.Location)
+	b := calendar.Booking{
+		ID:          rand.Text(),
+		EventTypeID: et.ID,
+		Interval:    calendar.Interval{Start: start, End: start.Add(et.Duration)},
+		GuestName:   strings.TrimSpace(req.GuestName),
+		GuestEmail:  req.GuestEmail,
+		Comment:     strings.TrimSpace(req.Comment.Or("")),
+		CreatedAt:   now.In(h.owner.Location),
+	}
+	if err := h.store.AddBooking(b); err != nil {
+		if errors.Is(err, calendar.ErrOverlap) {
+			return &api.CreateBookingConflict{Message: "Это время уже занято — выберите другое"}, nil
+		}
+		return nil, err
+	}
+	return toAPIBooking(b), nil
+}
+
+func toAPIBooking(b calendar.Booking) *api.Booking {
+	res := &api.Booking{
+		ID:          b.ID,
+		EventTypeId: b.EventTypeID,
+		Start:       b.Start,
+		End:         b.End,
+		GuestName:   b.GuestName,
+		GuestEmail:  b.GuestEmail,
+		CreatedAt:   b.CreatedAt,
+	}
+	if b.Comment != "" {
+		res.Comment = api.NewOptString(b.Comment)
+	}
+	return res
 }
 
 func toAPIEventType(et calendar.EventType) api.EventType {

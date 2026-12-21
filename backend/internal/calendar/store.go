@@ -14,13 +14,29 @@ type EventType struct {
 	Duration    time.Duration
 }
 
-// ErrEventTypeExists means an event type with the same ID is already stored.
-var ErrEventTypeExists = errors.New("event type already exists")
+// Booking is an interval a guest took for one event type.
+type Booking struct {
+	ID          string
+	EventTypeID string
+	Interval
+	GuestName  string
+	GuestEmail string
+	Comment    string
+	CreatedAt  time.Time
+}
+
+var (
+	// ErrEventTypeExists means an event type with the same ID is already stored.
+	ErrEventTypeExists = errors.New("event type already exists")
+	// ErrOverlap means the interval overlaps an existing booking of any event type.
+	ErrOverlap = errors.New("interval overlaps a booking")
+)
 
 // Store keeps the calendar in process memory: a restart loses everything.
 type Store struct {
 	mu         sync.Mutex
 	eventTypes []EventType
+	bookings   []Booking
 }
 
 // NewStore returns an empty store.
@@ -60,4 +76,29 @@ func (s *Store) find(id string) (EventType, bool) {
 		}
 	}
 	return EventType{}, false
+}
+
+// AddBooking stores b unless its interval overlaps an existing booking, in which case it returns ErrOverlap.
+// The check and the insert happen under one lock, so of concurrent overlapping bookings exactly one succeeds.
+func (s *Store) AddBooking(b Booking) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, other := range s.bookings {
+		if other.Overlaps(b.Interval) {
+			return ErrOverlap
+		}
+	}
+	s.bookings = append(s.bookings, b)
+	return nil
+}
+
+// Busy returns the intervals of all bookings.
+func (s *Store) Busy() []Interval {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	busy := make([]Interval, len(s.bookings))
+	for i, b := range s.bookings {
+		busy[i] = b.Interval
+	}
+	return busy
 }
