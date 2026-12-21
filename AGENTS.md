@@ -25,7 +25,9 @@ api/main.tsp ─tsp─> api/openapi.yaml ─ogen──> backend/internal/api/oas
 ```
 
 - `backend/`: Go, `net/http` без фреймворка. Логика в `internal/server`: реализует сгенерённый `api.Handler`. `cmd/server` запускает сервер (порт из `PORT`, по умолчанию 8080).
-- `frontend/`: React + Vite + Mantine. Vite проксирует `/api` на backend.
+- `frontend/`: React + Vite + Mantine. В dev Vite проксирует `/api` на backend.
+- Прод: один контейнер из `Dockerfile`. Go-сервер раздаёт сборку фронта из `STATIC_DIR` (в dev не задан). Версии инструментов в `Dockerfile` держи равными `mise.toml`.
+- Деплой: сервис `call-booking` на Render из ветки `main`, управление через MCP `render` (`.mcp.json`). Каждый деплой стирает данные: они в памяти.
 - Fetch-клиент orval **не бросает** исключение на не-2xx: проверяй `res.status`, а не `isError`.
 
 ## Правила
