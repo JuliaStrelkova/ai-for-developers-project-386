@@ -7,7 +7,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/api"
 	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/server"
 )
 
@@ -19,7 +18,7 @@ func main() {
 }
 
 func run() error {
-	srv, err := api.NewServer(&server.Handler{})
+	srv, err := server.New()
 	if err != nil {
 		return err
 	}

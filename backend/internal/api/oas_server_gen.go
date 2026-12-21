@@ -8,10 +8,28 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// CreateEventType implements createEventType operation.
+	//
+	// Создать тип события. 409, если id уже занят.
+	//
+	// POST /api/event-types
+	CreateEventType(ctx context.Context, req *EventType) (CreateEventTypeRes, error)
+	// GetEventType implements getEventType operation.
+	//
+	// GET /api/event-types/{id}
+	GetEventType(ctx context.Context, params GetEventTypeParams) (GetEventTypeRes, error)
 	// GetHealth implements getHealth operation.
 	//
 	// GET /api/health
 	GetHealth(ctx context.Context) (*Health, error)
+	// GetOwner implements getOwner operation.
+	//
+	// GET /api/owner
+	GetOwner(ctx context.Context) (*Owner, error)
+	// ListEventTypes implements listEventTypes operation.
+	//
+	// GET /api/event-types
+	ListEventTypes(ctx context.Context) ([]EventType, error)
 }
 
 // Server implements http server based on OpenAPI v3 specification and

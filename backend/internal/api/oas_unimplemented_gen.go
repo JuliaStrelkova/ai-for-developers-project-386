@@ -13,9 +13,39 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// CreateEventType implements createEventType operation.
+//
+// Создать тип события. 409, если id уже занят.
+//
+// POST /api/event-types
+func (UnimplementedHandler) CreateEventType(ctx context.Context, req *EventType) (r CreateEventTypeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetEventType implements getEventType operation.
+//
+// GET /api/event-types/{id}
+func (UnimplementedHandler) GetEventType(ctx context.Context, params GetEventTypeParams) (r GetEventTypeRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetHealth implements getHealth operation.
 //
 // GET /api/health
 func (UnimplementedHandler) GetHealth(ctx context.Context) (r *Health, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetOwner implements getOwner operation.
+//
+// GET /api/owner
+func (UnimplementedHandler) GetOwner(ctx context.Context) (r *Owner, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListEventTypes implements listEventTypes operation.
+//
+// GET /api/event-types
+func (UnimplementedHandler) ListEventTypes(ctx context.Context) (r []EventType, _ error) {
 	return r, ht.ErrNotImplemented
 }

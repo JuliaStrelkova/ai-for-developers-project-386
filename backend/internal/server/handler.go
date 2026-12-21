@@ -3,16 +3,134 @@ package server
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/go-faster/jx"
+	"github.com/ogen-go/ogen/ogenerrors"
 
 	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/api"
+	"github.com/JuliaStrelkova/ai-for-developers-project-386/backend/internal/calendar"
 )
 
-// Handler implements api.Handler.
-type Handler struct{}
+// New returns the HTTP handler of the API with an empty in-memory calendar.
+func New() (http.Handler, error) {
+	h := &handler{owner: calendar.DefaultOwner(), store: calendar.NewStore()}
+	return api.NewServer(h, api.WithErrorHandler(writeError))
+}
 
-var _ api.Handler = (*Handler)(nil)
+type handler struct {
+	owner calendar.Owner
+	store *calendar.Store
+}
+
+var _ api.Handler = (*handler)(nil)
 
 // GetHealth reports that the service is up.
-func (*Handler) GetHealth(context.Context) (*api.Health, error) {
+func (*handler) GetHealth(context.Context) (*api.Health, error) {
 	return &api.Health{Status: api.HealthStatusOk}, nil
+}
+
+// GetOwner returns the predefined owner profile.
+func (h *handler) GetOwner(context.Context) (*api.Owner, error) {
+	o := h.owner
+	days := make([]api.Weekday, len(o.WorkDays))
+	for i, d := range o.WorkDays {
+		days[i] = weekdays[d]
+	}
+	return &api.Owner{
+		Name:     o.Name,
+		Timezone: o.Location.String(),
+		WorkingHours: api.WorkingHours{
+			Days:  days,
+			Start: clock(o.DayStart),
+			End:   clock(o.DayEnd),
+		},
+		SlotStepMinutes:   int64(o.SlotStep / time.Minute),
+		BookingWindowDays: int64(o.WindowDays),
+	}, nil
+}
+
+// ListEventTypes returns all event types.
+func (h *handler) ListEventTypes(context.Context) ([]api.EventType, error) {
+	ets := h.store.EventTypes()
+	res := make([]api.EventType, len(ets))
+	for i, et := range ets {
+		res[i] = toAPIEventType(et)
+	}
+	return res, nil
+}
+
+// CreateEventType stores a new event type; the contract has already validated its fields.
+func (h *handler) CreateEventType(_ context.Context, req *api.EventType) (api.CreateEventTypeRes, error) {
+	et := calendar.EventType{
+		ID:          req.ID,
+		Title:       req.Title,
+		Description: req.Description,
+		Duration:    time.Duration(req.DurationMinutes) * time.Minute,
+	}
+	if err := h.store.AddEventType(et); err != nil {
+		if errors.Is(err, calendar.ErrEventTypeExists) {
+			return &api.CreateEventTypeConflict{
+				Message: fmt.Sprintf("Тип события с id «%s» уже существует", et.ID),
+			}, nil
+		}
+		return nil, err
+	}
+	res := toAPIEventType(et)
+	return &res, nil
+}
+
+// GetEventType returns one event type by ID.
+func (h *handler) GetEventType(_ context.Context, p api.GetEventTypeParams) (api.GetEventTypeRes, error) {
+	et, ok := h.store.EventType(p.ID)
+	if !ok {
+		return &api.Error{Message: fmt.Sprintf("Тип события «%s» не найден", p.ID)}, nil
+	}
+	res := toAPIEventType(et)
+	return &res, nil
+}
+
+func toAPIEventType(et calendar.EventType) api.EventType {
+	return api.EventType{
+		ID:              et.ID,
+		Title:           et.Title,
+		Description:     et.Description,
+		DurationMinutes: api.EventTypeDurationMinutes(et.Duration / time.Minute),
+	}
+}
+
+var weekdays = map[time.Weekday]api.Weekday{
+	time.Monday:    api.WeekdayMon,
+	time.Tuesday:   api.WeekdayTue,
+	time.Wednesday: api.WeekdayWed,
+	time.Thursday:  api.WeekdayThu,
+	time.Friday:    api.WeekdayFri,
+	time.Saturday:  api.WeekdaySat,
+	time.Sunday:    api.WeekdaySun,
+}
+
+func clock(d time.Duration) string {
+	return fmt.Sprintf("%02d:%02d", int(d.Hours()), int(d.Minutes())%60)
+}
+
+// writeError renders every error ogen raises (invalid request, internal failure) in the contract's Error shape.
+func writeError(_ context.Context, w http.ResponseWriter, r *http.Request, err error) {
+	code := ogenerrors.ErrorCode(err)
+	msg := "Некорректный запрос: " + err.Error()
+	if code >= http.StatusInternalServerError {
+		slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "err", err)
+		msg = "Внутренняя ошибка сервера"
+	}
+	e := jx.GetEncoder()
+	defer jx.PutEncoder(e)
+	e.Obj(func(e *jx.Encoder) {
+		e.Field("message", func(e *jx.Encoder) { e.Str(msg) })
+	})
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	_, _ = w.Write(e.Bytes())
 }

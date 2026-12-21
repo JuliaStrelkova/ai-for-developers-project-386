@@ -1,8 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 
 import Layout from './Layout'
+import AdminEventTypesPage from './pages/AdminEventTypesPage'
+import BookPage from './pages/BookPage'
+import EventTypePage from './pages/EventTypePage'
 import HomePage from './pages/HomePage'
-import StubPage from './pages/StubPage'
 
 export default function App() {
   return (
@@ -10,21 +12,9 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route
-            path="book"
-            element={
-              <StubPage title="Запись на звонок" text="Скоро здесь будет выбор типа встречи." />
-            }
-          />
-          <Route
-            path="admin"
-            element={
-              <StubPage
-                title="Админка"
-                text="Скоро здесь будут типы встреч и предстоящие встречи."
-              />
-            }
-          />
+          <Route path="book" element={<BookPage />} />
+          <Route path="book/:id" element={<EventTypePage />} />
+          <Route path="admin" element={<AdminEventTypesPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
