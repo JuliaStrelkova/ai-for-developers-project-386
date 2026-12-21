@@ -1,6 +1,5 @@
 # Календарь звонков
 
-
 [![hexlet-check](https://github.com/JuliaStrelkova/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/JuliaStrelkova/ai-for-developers-project-386/actions)
 
 Разработайте совместно с ИИ сервис для бронирования календаря
@@ -32,6 +31,7 @@
    | Часовой пояс |  неактивны           | [11:00]   |
    +--------------+----------------------+-----------+
    ```
+
 3. Выбирает день → видит свободные старты → выбирает слот.
 4. Вводит имя и email (+ комментарий) → «Записаться».
 5. Видит подтверждение: тип, дата, время.
@@ -61,20 +61,32 @@
 
 ## Стек
 
-- Разное
+- **API-контракт:** TypeSpec → OpenAPI 3.0
+- **Бекенд:** Go, `net/http`. Сервер, роутер и валидация запросов генерируются [ogen](https://ogen.dev/)
+- **Фронтенд:** React, Vite, Mantine, TanStack Query. SDK генерирует [orval](https://orval.dev/)
+- **Окружение и проверки:** [mise](https://mise.jdx.dev/) (версии, задачи, daemons), [hk](https://hk.jdx.dev/) (git-хуки)
+- **Линтеры и тесты:** golangci-lint, oxlint, oxfmt, arbitre, `go test`
+- **CI:** GitHub Actions, `mise run check` на каждый push
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Нужен только [mise](https://mise.jdx.dev/getting-started.html). Остальные инструменты он ставит сам, версии зафиксированы в `mise.toml`.
 
 ```bash
 git clone https://github.com/JuliaStrelkova/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+mise trust && mise install
+mise run setup   # зависимости и git-хуки
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+mise run dev     # backend http://localhost:8080, frontend http://localhost:5173
+mise run check   # все проверки (то же, что CI)
+mise run gen     # перегенерировать код после правки api/main.tsp
+mise tasks       # все задачи
+```
 
 ---
 
