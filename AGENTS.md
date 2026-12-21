@@ -33,3 +33,13 @@ api/main.tsp ─tsp─> api/openapi.yaml ─ogen──> backend/internal/api/oas
 - Правила линтеров не отключать. Исключение должно быть узким (путь + правило), с причиной, и только по решению человека.
 - Коммиты: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `test:`, `refactor:`). Проверяет хук commit-msg и CI.
 - `.github/workflows/hexlet-check.yml` не трогать и не переименовывать репозиторий.
+
+## Agent skills
+
+### Issue tracker
+
+Issues и specs живут в GitHub Issues этого репо (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` в корне (создаются лениво). See `docs/agents/domain.md`.
